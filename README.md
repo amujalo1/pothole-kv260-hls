@@ -16,8 +16,9 @@ Detections are identical to the CPU INT8 reference.
 |---|---|
 | `v1/` | First version: `int8_t*` AXI ports, BRAM buffers |
 | `v2/` | Fast version: 128-bit AXI ports, URAM row-block buffers |
+| `board/` | Python scripts that quantize the model and run it on the KV260 with PYNQ |
 
-Each folder contains the engine (`conv_engine.cpp`, `conv_engine.h`), the testbench (`tb_conv.cpp`), the
+`v1/` and `v2/` each contain the engine (`conv_engine.cpp`, `conv_engine.h`), the testbench (`tb_conv.cpp`), the
 build script (`run_hls.tcl`) and the reference data for 6 layers (`testvectors/`).
 
 ## Overview
@@ -148,6 +149,67 @@ vitis_hls -f run_hls.tcl
 The script runs the C simulation with the testbench, then synthesis, then the IP export. The testbench
 compares the engine output byte for byte with the reference outputs in `testvectors/` (6 layers,
 bit-exact) and ends with `6/6 test vectors passed`.
+
+## Running on the KV260
+
+| File in `board/` | Purpose |
+|---|---|
+| `run_model_fast.py` | Full model with the software optimizations above (INT8 chaining, exact DMA buffers) |
+| `run_model_on_board.py` | First, simple full-model runner |
+| `test_conv_on_board.py` | Runs the 6 test layers on the FPGA and checks PASS/FAIL |
+| `quantize.py` | INT8 quantization, bit-exact emulation and export |
+| `calib_stats.json` | Cached calibration ranges for each layer |
+| `chain_cache.json` | Layers whose output the CPU reads; all other outputs stay INT8 in DDR |
+
+### 1. Copy the files to `~/conv` on the board
+
+- `conv.bit` and `conv.hwh` from Vivado
+- `xconv_engine_hw.h` from the HLS export
+- the files from `board/`
+- the `testvectors/` folder from `v2/` (needed for the layer test)
+- the trained model, named `best_model_armin.pt`, and your images
+
+The bitstream, the model and the images are not included in this repository.
+
+PyTorch on the board must be the CPU wheel:
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+### 2. Unload the default FPGA app
+
+```bash
+sudo xmutil unloadapp
+```
+
+### 3. Run
+
+Run these commands in `~/conv`.
+
+Layer test:
+
+```bash
+sudo bash -c "source /etc/profile.d/pynq_venv.sh && python3 test_conv_on_board.py"
+```
+
+One image, with timing and a check against the CPU INT8 reference:
+
+```bash
+sudo bash -c "source /etc/profile.d/pynq_venv.sh && python3 run_model_fast.py imgs/pothole_1001.jpg --compare --profile"
+```
+
+A whole folder, producing annotated images and `results.csv`:
+
+```bash
+sudo bash -c "source /etc/profile.d/pynq_venv.sh && python3 run_model_fast.py sarajevo --out sarajevo"
+```
+
+This writes the annotated `*_det.jpg` images next to the originals, so a second run would process them as
+new photos. To avoid that, use a separate output folder, for example `--out sarajevo_results`.
+
+`quantize.py --eval` and `quantize.py --export` are meant for a PC. They expect the model at
+`../best_model_armin.pt` and the Kaggle dataset at `../data/kaggle`, relative to the script.
 
 ## Next steps
 
