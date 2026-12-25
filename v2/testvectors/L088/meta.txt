@@ -1,0 +1,2 @@
+32 16 40 40 1 1 0 40 40
+# model.23.cv2.0.2 cin=32 cout=4 act=identity

@@ -1,0 +1,26 @@
+# Vitis HLS projects and build output
+*_prj/
+.autopilot/
+csim/
+syn/
+impl/
+sim/
+*.log
+*.so
+
+# Vivado projects and build output
+*.xpr
+*.runs/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+.Xil/
+*.jou
+*.str
+*.bit
+*.xsa
+
+# Compiled testbench binaries
+*.exe
+*.o

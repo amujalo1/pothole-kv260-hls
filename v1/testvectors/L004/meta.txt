@@ -1,0 +1,2 @@
+32 16 40 40 3 1 1 40 40
+# model.2.m.0.cv1 cin=32 cout=16 act=silu

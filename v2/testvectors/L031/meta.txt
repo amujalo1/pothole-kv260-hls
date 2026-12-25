@@ -1,0 +1,2 @@
+512 256 20 20 1 1 0 20 20
+# model.9.cv1 cin=512 cout=256 act=identity

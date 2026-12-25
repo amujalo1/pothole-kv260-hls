@@ -1,0 +1,2 @@
+64 64 40 40 1 1 0 40 40
+# model.2.cv1 cin=64 cout=64 act=silu

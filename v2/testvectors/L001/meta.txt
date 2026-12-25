@@ -1,0 +1,2 @@
+32 64 40 40 3 2 1 20 20
+# model.1 cin=32 cout=64 act=silu
