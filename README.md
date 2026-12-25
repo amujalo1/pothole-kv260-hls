@@ -10,6 +10,19 @@ the ARM CPU.
 
 Detections are identical to the CPU INT8 reference.
 
+## Example detections
+
+Output of the detector running on the KV260, with the convolutions executed by the FPGA engine. Each box
+shows the class and the confidence score.
+
+![Road photo with five detections](results/photo_10_2026-12-18_13-41-02_fpga.jpg)
+
+![Road photo with three detections](results/photo_12_2026-12-18_13-41-02_fpga.jpg)
+
+| `pothole_1001` | `pothole_10` |
+|---|---|
+| ![Pothole next to a storm drain, one detection](results/pothole_1001_fpga.jpg) | ![Road with several potholes and overlapping detections](results/pothole_10_fpga.jpg) |
+
 ## Repository layout
 
 | Path | Contents |
@@ -17,6 +30,7 @@ Detections are identical to the CPU INT8 reference.
 | `v1/` | First version: `int8_t*` AXI ports, BRAM buffers |
 | `v2/` | Fast version: 128-bit AXI ports, URAM row-block buffers |
 | `board/` | Python scripts that quantize the model and run it on the KV260 with PYNQ |
+| `results/` | Example images annotated by the detector on the board |
 
 `v1/` and `v2/` each contain the engine (`conv_engine.cpp`, `conv_engine.h`), the testbench (`tb_conv.cpp`), the
 build script (`run_hls.tcl`) and the reference data for 6 layers (`testvectors/`).
@@ -169,7 +183,7 @@ bit-exact) and ends with `6/6 test vectors passed`.
 - the `testvectors/` folder from `v2/` (needed for the layer test)
 - the trained model, named `best_model_armin.pt`, and your images
 
-The bitstream, the model and the images are not included in this repository.
+The bitstream, the model and the input images are not included in this repository.
 
 PyTorch on the board must be the CPU wheel:
 
